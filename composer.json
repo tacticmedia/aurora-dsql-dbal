@@ -27,6 +27,9 @@
         "symfony/polyfill-uuid": "^1.13.1",
         "tacticmedia/rds-auth-middleware": "^1.3"
     },
+    "suggest": {
+        "tacticmedia/rds-auth-middleware": "Signs the IAM authentication token that Aurora DSQL needs for each connection."
+    },
     "autoload": {
         "psr-4": {
             "TacticMedia\\AuroraDsqlDbal\\": "src/"

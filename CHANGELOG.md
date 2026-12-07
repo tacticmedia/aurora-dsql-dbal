@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Composer suggests [`tacticmedia/rds-auth-middleware`](https://github.com/tacticmedia/rds-auth-middleware), which signs the IAM authentication token that Aurora DSQL needs for each connection.
+
+## [1.0.0] - 2026-12-07
+
+### Added
+
 - `DsqlMiddleware`, a Doctrine DBAL driver middleware that gives a connection the Aurora DSQL platform and schema manager. It works on DBAL `^3.10` and `^4.1`.
 - `DsqlPlatform`: `CREATE INDEX ASYNC`, `bigint` identity columns with `CACHE 1`, `CACHE 1` for a sequence without a cache size, foreign keys added `NOT VALID`, and no savepoints. An `integer` or `smallint` autoincrement column throws a `LogicException`.
 - `DsqlSchemaManager`: hides the `sys` schema, removes `INCLUDE` columns from the columns of an index, and reads identity columns as autoincrement on DBAL 3. The schema diff of an unchanged database is empty.
