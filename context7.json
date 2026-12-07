@@ -1,0 +1,16 @@
+{
+    "$schema": "https://context7.com/schema/context7.json",
+    "projectTitle": "Aurora DSQL DBAL",
+    "description": "Doctrine DBAL platform and schema manager for Amazon Aurora DSQL",
+    "folders": ["docs"],
+    "excludeFiles": ["CLAUDE.md"],
+    "rules": [
+        "Register DsqlMiddleware only on connections to Aurora DSQL: it changes the SQL that DBAL writes",
+        "In Symfony, always give the DsqlMiddleware service the doctrine.middleware tag; a when@ block does not inherit autoconfiguration",
+        "Use the pdo_pgsql driver; the middleware refuses the pgsql driver",
+        "Requires PHP 8.3 or later and doctrine/dbal ^3.10 or ^4.1",
+        "A generated identifier must be bigint or a UUID: Aurora DSQL supports bigint identity columns only",
+        "Set transactional to false in Doctrine Migrations: Aurora DSQL accepts one DDL statement for each transaction",
+        "On DBAL 4 do not open a transaction around EntityManager::flush(): Aurora DSQL has no savepoints"
+    ]
+}
