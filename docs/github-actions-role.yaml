@@ -1,0 +1,89 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: >-
+  Role that the e2e job of tacticmedia/aurora-dsql-dbal assumes through GitHub OIDC.
+  Deploy it in the region of the test clusters. See docs/testing.md.
+
+Parameters:
+  GitHubOwnerId:
+    Type: String
+    AllowedPattern: '[0-9]+'
+    Description: owner.id from https://api.github.com/repos/tacticmedia/aurora-dsql-dbal
+  GitHubRepositoryId:
+    Type: String
+    AllowedPattern: '[0-9]+'
+    Description: id from https://api.github.com/repos/tacticmedia/aurora-dsql-dbal
+  RoleName:
+    Type: String
+    Default: aurora-dsql-dbal-e2e
+  GitHubOidcProviderArn:
+    Type: String
+    Default: ''
+    Description: ARN of the existing token.actions.githubusercontent.com identity provider of the account. Leave empty to create it.
+
+Conditions:
+  CreateGitHubOidcProvider: !Equals [!Ref GitHubOidcProviderArn, '']
+
+Resources:
+  GitHubOidcProvider:
+    Type: AWS::IAM::OIDCProvider
+    Condition: CreateGitHubOidcProvider
+    Properties:
+      Url: https://token.actions.githubusercontent.com
+      ClientIdList:
+        - sts.amazonaws.com
+
+  E2eRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: !Ref RoleName
+      Description: Assumed by the GitHub Actions e2e job of tacticmedia/aurora-dsql-dbal
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Federated: !If [CreateGitHubOidcProvider, !GetAtt GitHubOidcProvider.Arn, !Ref GitHubOidcProviderArn]
+            Action: sts:AssumeRoleWithWebIdentity
+            Condition:
+              StringEquals:
+                'token.actions.githubusercontent.com:aud': sts.amazonaws.com
+                'token.actions.githubusercontent.com:sub': !Sub 'repo:tacticmedia@${GitHubOwnerId}/aurora-dsql-dbal@${GitHubRepositoryId}:environment:aws-sandbox'
+      Policies:
+        - PolicyName: aurora-dsql-dbal-e2e
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: CreateTaggedClusters
+                Effect: Allow
+                Action:
+                  - dsql:CreateCluster
+                  - dsql:TagResource
+                Resource: !Sub 'arn:${AWS::Partition}:dsql:${AWS::Region}:${AWS::AccountId}:cluster/*'
+                Condition:
+                  StringEquals:
+                    'aws:RequestTag/Purpose': aurora-dsql-dbal-e2e
+              - Sid: UseTaggedClusters
+                Effect: Allow
+                Action:
+                  - dsql:GetCluster
+                  - dsql:DeleteCluster
+                  - dsql:DbConnectAdmin
+                Resource: !Sub 'arn:${AWS::Partition}:dsql:${AWS::Region}:${AWS::AccountId}:cluster/*'
+                Condition:
+                  StringEquals:
+                    'aws:ResourceTag/Purpose': aurora-dsql-dbal-e2e
+              - Sid: CreateDsqlServiceLinkedRole
+                Effect: Allow
+                Action: iam:CreateServiceLinkedRole
+                Resource: '*'
+                Condition:
+                  StringEquals:
+                    'iam:AWSServiceName': dsql.amazonaws.com
+
+Outputs:
+  RoleArn:
+    Description: Value of the repository variable AWS_E2E_ROLE_ARN
+    Value: !GetAtt E2eRole.Arn
+  Region:
+    Description: Value of the repository variable AWS_E2E_REGION
+    Value: !Ref AWS::Region

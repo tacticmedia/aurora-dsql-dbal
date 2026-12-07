@@ -1,0 +1,76 @@
+name: CI
+
+on:
+    push:
+    pull_request:
+
+jobs:
+    tests:
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                php: ['8.3', '8.4', '8.5', '8.6']
+                deps: [highest, lowest]
+                dbal: ['^3.10', '^4.1']
+        steps:
+            - uses: actions/checkout@v5
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: ${{ matrix.php }}
+                  coverage: none
+            - run: composer require --no-update --no-interaction "doctrine/dbal:${{ matrix.dbal }}"
+            - uses: ramsey/composer-install@v3
+              with:
+                  dependency-versions: ${{ matrix.deps }}
+            - run: vendor/bin/phpunit
+            - run: vendor/bin/phpstan analyse --no-progress
+
+    integration:
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                dbal: ['^3.10', '^4.1']
+                postgres: ['18', '19']
+        env:
+            AURORA_DSQL_DBAL_IT_PG_VERSION: ${{ matrix.postgres }}
+        steps:
+            - uses: actions/checkout@v5
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.3'
+                  extensions: pdo_pgsql, pgsql
+                  coverage: none
+            - run: composer require --no-update --no-interaction "doctrine/dbal:${{ matrix.dbal }}"
+            - uses: ramsey/composer-install@v3
+            - run: docker compose up -d --wait postgres
+            - run: vendor/bin/phpunit --testsuite integration
+            - run: docker compose logs
+              if: failure()
+
+    e2e:
+        if: ${{ github.event_name == 'push' && vars.AWS_E2E_ROLE_ARN != '' }}
+        runs-on: ubuntu-latest
+        environment: aws-sandbox
+        permissions:
+            contents: read
+            id-token: write
+        strategy:
+            fail-fast: false
+            matrix:
+                dbal: ['^3.10', '^4.1']
+        steps:
+            - uses: actions/checkout@v5
+            - uses: shivammathur/setup-php@v2
+              with:
+                  php-version: '8.3'
+                  extensions: pdo_pgsql
+                  coverage: none
+            - run: composer require --no-update --no-interaction "doctrine/dbal:${{ matrix.dbal }}"
+            - uses: ramsey/composer-install@v3
+            - uses: aws-actions/configure-aws-credentials@v6
+              with:
+                  role-to-assume: ${{ vars.AWS_E2E_ROLE_ARN }}
+                  aws-region: ${{ vars.AWS_E2E_REGION }}
+            - run: composer test:e2e
