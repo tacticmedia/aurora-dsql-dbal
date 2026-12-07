@@ -12,5 +12,7 @@
         "A generated identifier must be bigint or a UUID: Aurora DSQL supports bigint identity columns only",
         "Set transactional to false in Doctrine Migrations: Aurora DSQL accepts one DDL statement for each transaction",
         "On DBAL 4 do not open a transaction around EntityManager::flush(): Aurora DSQL has no savepoints"
-    ]
+    ],
+    "url": "https://context7.com/tacticmedia/aurora-dsql-dbal",
+    "public_key": "pk_1umi9R6WdtlDFKUgifjxO"
 }
