@@ -59,3 +59,4 @@ A Symfony application registers the class as a service with the `doctrine.middle
 - [Limits](docs/limits.md) - what the platform changes and what Aurora DSQL cannot do
 - [Architecture](docs/architecture.md) - class map, differences between DBAL 3 and DBAL 4
 - [Testing](docs/testing.md) - suites, end-to-end suite and its IAM role, CI
+- [Known issue: DBAL reads `INCLUDE` columns as key columns](docs/known-issues/dbal-index-include-columns.md) - cause, reproduction on PostgreSQL, fix in DBAL

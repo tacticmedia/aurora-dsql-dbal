@@ -26,6 +26,7 @@ Read the relevant file in `docs/` before working in its area; do not load all of
 - `docs/limits.md` - what the platform changes, what Aurora DSQL cannot do
 - `docs/testing.md` - suites, Docker service, e2e suite and its IAM role, CI matrix
 - `docs/getting-started.md` - installation, wiring for plain DBAL and Symfony, ORM and Doctrine Migrations settings
+- `docs/known-issues/dbal-index-include-columns.md` - the `INCLUDE` defect of DBAL: cause, reproduction, fix in DBAL, what a fixed DBAL does to `DsqlSchemaManager::listTableIndexes()`
 
 ## Constraints
 
