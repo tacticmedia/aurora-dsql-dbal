@@ -38,7 +38,7 @@ AURORA_DSQL_DBAL_IT_PG_VERSION=19 docker compose up -d --wait postgres
 
 ## End-to-end suite
 
-`tests/E2E/run-dsql.sh` creates an Aurora DSQL cluster tagged `Purpose=aurora-dsql-dbal-e2e`, runs the e2e suite against it, and deletes the cluster on exit, also when a test fails. The suite logs in as `admin` through `tacticmedia/rds-auth-middleware`, a development dependency. It creates a schema from `Schema::toSql()`, expects an empty schema diff, writes a row in a transaction with server-side prepared statements switched on by a driver option, and connects with the two middlewares in both orders.
+`tests/E2E/run-dsql.sh` creates an Aurora DSQL cluster tagged `Purpose=aurora-dsql-dbal-e2e`, runs the e2e suite against it, and deletes the cluster on exit, also when a test fails. The suite logs in as `admin` through `tacticmedia/rds-auth-middleware`, a development dependency. It creates a schema from `Schema::toSql()`, expects an empty schema diff, writes a row in a transaction with server-side prepared statements switched on by a driver option, reads rows with UUIDv7 primary keys in key order, and connects with the two middlewares in both orders.
 
 The script needs AWS credentials and `AWS_REGION`. It resolves the credentials with the AWS CLI, so an SSO profile works:
 

@@ -45,6 +45,9 @@ A unique index has these rules:
 - An identity column must be `bigint`. The ORM selects the identity strategy for PostgreSQL platforms on DBAL 4, and a sequence on DBAL 3.
 - Aurora DSQL accepts a sequence cache of 1, or of 65536 or more, and keeps the cache for each session. With `CACHE 1` the values have no gaps between sessions. A larger cache serves a session that inserts many rows, and each new session discards the rest of a block.
 - A sequence that has a cache size keeps it. The cache size of an identity column is always 1.
+- A UUID primary key is a `uuid` column. Rows with UUIDv7 keys come back in creation order when the key orders them.
+- Aurora DSQL has no `uuidv7()` function: generate a UUIDv7 in the application. `gen_random_uuid()` exists and gives a version 4 value.
+- For a table with a high write rate, AWS recommends a key with random distribution: see [Guidelines for choosing a primary key](https://docs.aws.amazon.com/aurora-dsql/latest/userguide/working-with-primary-keys.html#dsql-primary-key-guidelines).
 
 ## Foreign keys
 

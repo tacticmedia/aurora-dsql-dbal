@@ -34,6 +34,13 @@ use TacticMedia\RdsAuth\RdsSecretPasswordProvider;
 #[CoversClass(DsqlSchemaManager::class)]
 final class DsqlDoctrineTest extends TestCase
 {
+    // The random parts descend, so only the timestamps give this order.
+    private const array UUID_V7_IDS_IN_CREATION_ORDER = [
+        '01a24fbb-3a80-7e91-bc5a-17f2b08d44e6',
+        '01a24fbb-3a81-77d4-ab19-c0e47a5f6d31',
+        '01a254e1-9680-702a-8f6e-3d9a1c7b5e24',
+    ];
+
     private static Schema $schema;
 
     public static function setUpBeforeClass(): void
@@ -66,6 +73,10 @@ final class DsqlDoctrineTest extends TestCase
         $pair->addColumn('note', Types::TEXT, ['notnull' => false]);
         $pair->setPrimaryKey(['left_id', 'right_id']);
 
+        $event = self::$schema->createTable('e2e_event');
+        $event->addColumn('id', Types::GUID);
+        $event->setPrimaryKey(['id']);
+
         self::$schema->createSequence('e2e_seq', 50);
 
         // Aurora DSQL accepts one DDL statement for each transaction.
@@ -74,6 +85,7 @@ final class DsqlDoctrineTest extends TestCase
             'DROP TABLE IF EXISTS e2e_child',
             'DROP TABLE IF EXISTS e2e_parent',
             'DROP TABLE IF EXISTS e2e_pair',
+            'DROP TABLE IF EXISTS e2e_event',
             'DROP SEQUENCE IF EXISTS e2e_seq',
             ...self::$schema->toSql($connection->getDatabasePlatform()),
         ] as $sql) {
@@ -105,6 +117,17 @@ final class DsqlDoctrineTest extends TestCase
         $connection->commit();
 
         self::assertSame('kept', self::connect()->fetchOne('SELECT name FROM e2e_parent WHERE id = ?', [$id]));
+    }
+
+    #[TestDox('Returns rows with UUIDv7 primary keys in creation order when the key orders them')]
+    public function testOrdersUuidV7PrimaryKeysByCreationTime(): void
+    {
+        $connection = self::connect();
+        foreach (array_reverse(self::UUID_V7_IDS_IN_CREATION_ORDER) as $id) {
+            $connection->insert('e2e_event', ['id' => $id]);
+        }
+
+        self::assertSame(self::UUID_V7_IDS_IN_CREATION_ORDER, $connection->fetchFirstColumn('SELECT id FROM e2e_event ORDER BY id'));
     }
 
     #[TestDox('Selects the DSQL platform when RdsAuthMiddleware is registered $_dataName')]

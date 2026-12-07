@@ -109,7 +109,7 @@ echo $connection->getDatabasePlatform()::class;
 
 ## Doctrine ORM
 
-Aurora DSQL supports identity columns of type `bigint` only, and the platform refuses an `integer` or `smallint` autoincrement column. Declare a generated identifier as `bigint`, or use a UUID. DBAL 3 returns a `bigint` value as a string, and DBAL 4 as an integer when it fits. The following entity uses a `bigint` identifier:
+Aurora DSQL supports identity columns of type `bigint` only, and the platform refuses an `integer` or `smallint` autoincrement column. Declare a generated identifier as `bigint`, or use a UUID. A UUIDv7 that the application generates works as a key: see [Limits](limits.md#identifiers-and-sequences). DBAL 3 returns a `bigint` value as a string, and DBAL 4 as an integer when it fits. The following entity uses a `bigint` identifier:
 
 ```php
 use Doctrine\DBAL\Types\Types;
