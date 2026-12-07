@@ -28,7 +28,7 @@ The tests extend PHPUnit `TestCase`: the library has no Symfony kernel.
 
 ## Integration suite
 
-`DsqlSchemaManagerTest` gives PostgreSQL the catalog shape of Aurora DSQL with plain SQL: a `sys` schema with an `oid` column, `INCLUDE` columns on each primary key, an identity column, and a `NOT VALID` foreign key. Each test drops and creates the schemas `public` and `sys`.
+`DsqlSchemaManagerTest` gives PostgreSQL the catalog shape of Aurora DSQL with plain SQL: a `sys` schema with an `oid` column, `INCLUDE` columns on each primary key and on two unique indexes, an identity column, and a `NOT VALID` foreign key. Each test drops and creates the schemas `public` and `sys`.
 
 `AURORA_DSQL_DBAL_IT_PG_VERSION` selects the PostgreSQL image version, 18 by default:
 

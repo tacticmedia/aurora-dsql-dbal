@@ -78,3 +78,4 @@ To change a column type or `NOT NULL`, add a new column or table, copy the data,
 
 - `introspectSchema()` and `listTables()` make six catalog queries for each table: about 0.5 seconds for each table at 36 ms for a round trip.
 - DBAL 4.4 and later have a second set of `introspect*()` methods. The schema manager corrects `introspectTables()`, `introspectTableByUnquotedName()` and `introspectTableByQuotedName()`, which Doctrine Migrations calls. The other `introspect*()` methods still return the `sys` schema and the `INCLUDE` columns.
+- Aurora DSQL accepts an index on an expression. DBAL does not read a key column that is an expression: the schema manager returns the other key columns of such an index, and it does not return an index of expressions only.

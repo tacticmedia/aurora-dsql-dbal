@@ -59,6 +59,13 @@ final class DsqlDoctrineTest extends TestCase
         $child->addIndex(['flag'], 'e2e_child_flag_idx', [], ['where' => 'flag']);
         $child->addForeignKeyConstraint('e2e_parent', ['parent_id'], ['id'], ['onDelete' => 'CASCADE'], 'e2e_child_fk');
 
+        // Aurora DSQL stores this primary key with fewer INCLUDE columns than key columns.
+        $pair = self::$schema->createTable('e2e_pair');
+        $pair->addColumn('left_id', Types::BIGINT);
+        $pair->addColumn('right_id', Types::BIGINT);
+        $pair->addColumn('note', Types::TEXT, ['notnull' => false]);
+        $pair->setPrimaryKey(['left_id', 'right_id']);
+
         self::$schema->createSequence('e2e_seq', 50);
 
         // Aurora DSQL accepts one DDL statement for each transaction.
@@ -66,6 +73,7 @@ final class DsqlDoctrineTest extends TestCase
         foreach ([
             'DROP TABLE IF EXISTS e2e_child',
             'DROP TABLE IF EXISTS e2e_parent',
+            'DROP TABLE IF EXISTS e2e_pair',
             'DROP SEQUENCE IF EXISTS e2e_seq',
             ...self::$schema->toSql($connection->getDatabasePlatform()),
         ] as $sql) {

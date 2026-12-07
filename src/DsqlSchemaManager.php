@@ -72,19 +72,36 @@ final class DsqlSchemaManager extends PostgreSQLSchemaManager
         return $this->introspectTable(null === $schemaName ? $tableName : $schemaName.'.'.$tableName);
     }
 
-    // The parent reads the INCLUDE columns of an index as key columns. They follow the key columns.
+    // The parent can read the INCLUDE columns of an index as key columns. They follow the key columns.
+    // The parent does not read a key column that is an expression.
     public function listTableIndexes(mixed $table): array
     {
         $indexes = parent::listTableIndexes($table);
-        $includedColumnCounts = $this->catalog->fetchAllKeyValue(
-            'SELECT c.relname, i.indnatts - i.indnkeyatts FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid WHERE i.indrelid = to_regclass(?) AND i.indnatts > i.indnkeyatts',
+        $keyColumnCounts = $this->catalog->fetchAllKeyValue(
+            <<<'SQL'
+                SELECT c.relname, (SELECT count(*) FROM unnest(i.indkey) WITH ORDINALITY AS keys(attnum, ordinal) WHERE keys.ordinal <= i.indnkeyatts AND keys.attnum <> 0)
+                FROM pg_index i JOIN pg_class c ON c.oid = i.indexrelid
+                WHERE i.indrelid = to_regclass(?) AND i.indnatts > i.indnkeyatts
+                SQL,
             [$this->regclass($table)],
         );
 
         foreach ($indexes as $key => $index) {
+            $keyColumnCount = $keyColumnCounts[$index->getName()] ?? null;
+            if (null === $keyColumnCount) {
+                continue;
+            }
+
             $columns = $index->getColumns();
-            $keyColumns = array_slice($columns, 0, count($columns) - (int) ($includedColumnCounts[$index->getName()] ?? 0));
-            if ($keyColumns === $columns || [] === $keyColumns) {
+            $keyColumns = array_slice($columns, 0, (int) $keyColumnCount);
+            if ($keyColumns === $columns) {
+                continue;
+            }
+
+            // The parent does not return an index of expressions only when the index has no INCLUDE columns.
+            if ([] === $keyColumns) {
+                unset($indexes[$key]);
+
                 continue;
             }
 

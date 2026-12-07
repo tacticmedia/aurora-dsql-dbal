@@ -20,13 +20,13 @@
 
 ## Effect on Aurora DSQL
 
-Aurora DSQL stores each primary key as `PRIMARY KEY (id) INCLUDE (all other columns)`. DBAL reads each primary key as a key of all columns, and the diff of an unchanged schema drops and adds each primary key.
+Aurora DSQL stores each primary key as `PRIMARY KEY (id) INCLUDE (all other columns)`. DBAL reads each primary key as a key of all columns, and the diff of an unchanged schema drops and adds each primary key. Aurora DSQL also accepts `INCLUDE` columns on other indexes.
 
 ## What this package does
 
-`DsqlSchemaManager::listTableIndexes()` removes the last `indnatts - indnkeyatts` columns from each index that DBAL returns. [Limits](../limits.md#introspection) lists the methods that use the corrected result.
+`DsqlSchemaManager::listTableIndexes()` keeps the key columns of each index that has `INCLUDE` columns. It takes the number of key columns from `pg_index.indnkeyatts`, and does not count a key column that is an expression, because DBAL does not read such a column. [Limits](../limits.md#introspection) lists the methods that use the corrected result.
 
-The correction depends on the defect. On a DBAL version that returns the key columns only, it removes key columns from an index that has more key columns than `INCLUDE` columns: `PRIMARY KEY (a, b) INCLUDE (c)` reads as `(a)`. `listTableIndexes()` must change when a DBAL release has the fix.
+The result does not depend on the defect. It is the same on a DBAL version that returns the key columns only.
 
 ## Reproduction on PostgreSQL
 

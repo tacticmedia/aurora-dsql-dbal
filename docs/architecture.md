@@ -43,4 +43,4 @@ The parent reads all tables with four catalog queries, and its result cannot be 
 
 ## The `INCLUDE` defect is a DBAL defect
 
-DBAL reads the columns of an index from `pg_index.indkey` and does not use `pg_index.indnkeyatts`, so it reads `INCLUDE` columns as key columns. PostgreSQL shows the same defect for an index with `INCLUDE` columns. On Aurora DSQL it affects each table, because each primary key includes all other columns. See [the known issue](known-issues/dbal-index-include-columns.md) for the reproduction, the fix in DBAL, and what a fixed DBAL does to `DsqlSchemaManager`.
+DBAL reads the columns of an index from `pg_index.indkey` and does not use `pg_index.indnkeyatts`, so it reads `INCLUDE` columns as key columns. PostgreSQL shows the same defect for an index with `INCLUDE` columns. On Aurora DSQL it affects each table, because each primary key includes all other columns. See [the known issue](known-issues/dbal-index-include-columns.md) for the reproduction, the fix in DBAL, and the correction in `DsqlSchemaManager`.
